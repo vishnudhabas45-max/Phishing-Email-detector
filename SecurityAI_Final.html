@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security AI</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0b1120;color:#eef2ff}
+header{position:sticky;top:0;background:#101827;padding:14px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
+header a{color:#fff;text-decoration:none;margin-left:18px}
+.hero{padding:80px 20px;text-align:center;background:linear-gradient(135deg,#0b1120,#16365c)}
+.hero h1{font-size:52px;margin:0}.hero p{max-width:800px;margin:18px auto;line-height:1.6}
+.btn{display:inline-block;padding:12px 22px;margin:8px;background:#00c2ff;color:#000;font-weight:bold;border-radius:8px;text-decoration:none}
+section{max-width:1100px;margin:auto;padding:55px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#111827;padding:20px;border-radius:12px;border:1px solid #1f2937}
+textarea{width:100%;height:220px;background:#0f172a;color:white;border:1px solid #334155;border-radius:8px;padding:12px}
+button{padding:11px 18px;margin:6px;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+.primary{background:#00c2ff}.secondary{background:#334155;color:#fff}
+#result{display:none;margin-top:25px;background:#111827;border-radius:12px;padding:20px}
+.progress{width:100%;height:18px;background:#263244;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0%;background:#22c55e;transition:width .5s}
+.badge{display:inline-block;padding:8px 14px;border-radius:999px;font-weight:bold}
+footer{background:#101827;text-align:center;padding:24px;margin-top:40px}
+ul{line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+<h2>🛡 Security AI</h2>
+<nav>
+<a href="#home">Home</a>
+<a href="#features">Features</a>
+<a href="#analyzer">Analyzer</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<h1>Security AI</h1>
+<h2>AI-Powered Detection of Malign Information Operations</h2>
+<p>Analyze suspicious emails, social media posts, news articles and messages for phishing, scams and misinformation indicators.</p>
+<a class="btn" href="#analyzer">Analyze Content</a>
+</section>
+
+<section id="features">
+<h2>Features</h2>
+<div class="grid">
+<div class="card"><h3>📰 Misinformation Detection</h3><p>Checks suspicious wording and manipulation tactics.</p></div>
+<div class="card"><h3>🎣 Phishing Detection</h3><p>Looks for credential theft, urgency and financial scams.</p></div>
+<div class="card"><h3>📊 Risk Score</h3><p>Generates a 0–100 risk score with severity.</p></div>
+<div class="card"><h3>💡 Explainable Results</h3><p>Lists every indicator that increased the risk.</p></div>
+</div>
+</section>
+
+<section id="analyzer">
+<h2>Analyze Content</h2>
+<textarea id="text" placeholder="Paste a suspicious email, WhatsApp message, news article or social media post..."></textarea><br>
+<button class="primary" onclick="analyze()">Analyze</button>
+<button class="secondary" onclick="sample()">Load Sample</button>
+<button class="secondary" onclick="clearBox()">Clear</button>
+
+<div id="result">
+<h3>Analysis Result</h3>
+<p><strong>Risk Score:</strong> <span id="score"></span></p>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<p><strong>Risk Level:</strong> <span id="level" class="badge"></span></p>
+<h4>Threat Indicators</h4>
+<ul id="findings"></ul>
+<h4>Recommendation</h4>
+<p id="rec"></p>
+</div>
+</section>
+
+<section id="about">
+<h2>About Security AI</h2>
+<p>Security AI is an educational cybersecurity demonstration showing how software can identify suspicious characteristics commonly associated with phishing emails and misinformation. It uses heuristic rules and should not be considered a definitive security product.</p>
+</section>
+
+<footer>© 2026 Security AI</footer>
+
+<script>
+function sample(){
+document.getElementById("text").value=`Dear PayPal customer,
+
+Your PayPal account is limited. You have 24 hours to resolve this issue or your account will be permanently disabled.
+
+We detected unauthorized users attempting to access your account.
+
+Please confirm your information by clicking the link below.`;
+}
+function clearBox(){
+document.getElementById("text").value="";
+document.getElementById("result").style.display="none";
+}
+function analyze(){
+let t=document.getElementById("text").value.toLowerCase();
+let score=0, f=[];
+
+const rules=[
+["urgent","Urgent language",15],["immediately","Urgent language",15],
+["24 hours","Artificial deadline",15],["act now","Artificial deadline",15],
+["account limited","Account limitation warning",20],
+["your account is limited","Account limitation warning",20],
+["permanently disabled","Threat of account closure",20],
+["disabled","Threat of account closure",15],
+["unauthorized","Security threat language",15],
+["security alert","Security threat language",15],
+["confirm your information","Identity verification request",25],
+["confirm your account","Identity verification request",25],
+["verify your account","Identity verification request",20],
+["account details","Sensitive information request",20],
+["password","Sensitive information request",20],
+["otp","Sensitive information request",20],
+["login","Sensitive information request",15],
+["paypal","Financial brand referenced",10],
+["bank","Financial institution referenced",10],
+["credit card","Financial information request",20],
+["payment","Financial transaction",10],
+["transfer","Financial transaction",10],
+["click the link","Requests clicking a link",20],
+["click below","Requests clicking a link",20]
+];
+
+rules.forEach(r=>{
+if(t.includes(r[0])){score+=r[2];f.push(r[1]);}
+});
+if(/https?:\/\/|www\./.test(t)){score+=20;f.push("URL detected");}
+let ex=(t.match(/!/g)||[]).length;
+if(ex>=3){score+=10;f.push("Excessive punctuation");}
+score=Math.min(score,100);
+
+let level="Low",color="#22c55e";
+if(score>80){level="Critical";color="#ef4444";}
+else if(score>50){level="High";color="#f97316";}
+else if(score>20){level="Medium";color="#facc15";}
+
+document.getElementById("score").textContent=score+"/100";
+document.getElementById("bar").style.width=score+"%";
+document.getElementById("bar").style.background=color;
+let badge=document.getElementById("level");
+badge.textContent=level;
+badge.style.background=color;
+badge.style.color="#000";
+
+let ul=document.getElementById("findings");
+ul.innerHTML="";
+[...new Set(f)].forEach(x=>{
+let li=document.createElement("li");
+li.textContent=x;
+ul.appendChild(li);
+});
+if(f.length===0){
+ul.innerHTML="<li>No major indicators detected.</li>";
+}
+document.getElementById("rec").textContent=
+score>50?
+"Do not click links or share information. Verify the message through the official website or trusted source before taking any action."
+:"No strong phishing indicators detected. Continue to verify information from trusted sources.";
+document.getElementById("result").style.display="block";
+}
+</script>
+</body>
+</html>
